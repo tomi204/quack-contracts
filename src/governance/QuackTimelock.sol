@@ -114,7 +114,7 @@ contract QuackTimelock is TimelockController {
     /**
      * @notice Get the current minimum delay
      */
-    function getMinDelay() public view override returns (uint256) {
+    function getMinDelay() public pure override returns (uint256) {
         return MIN_DELAY;
     }
 }

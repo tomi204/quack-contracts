@@ -95,9 +95,9 @@ contract FeeHook is IRaceHook, Ownable, ReentrancyGuard {
     function beforeJoinRace(
         address sender,
         uint256 raceId,
-        uint256 duckId,
+        uint256 /* duckId */,
         uint256 betAmount,
-        bytes calldata hookData
+        bytes calldata /* hookData */
     ) external override returns (bool success, uint256 newBetAmount) {
         // Calculate additional fee
         uint256 additionalFee = (betAmount * additionalFeeRate) / BASIS_POINTS;
