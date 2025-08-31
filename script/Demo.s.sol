@@ -53,8 +53,8 @@ contract QuackDerbyDemo is Script, Test {
     address public constant CHARLIE = address(0xC4A12);
     address public constant DAVE = address(0xDA5E);
 
-    // Mock DUCK token (in real deployment, this would be DuckChain's native token)
-    MockERC20 public duckToken;
+    // DuckChain native DUCK token
+    IERC20 public duckToken;
 
     // ============ DEPLOYED CONTRACTS ============
 
@@ -73,6 +73,7 @@ contract QuackDerbyDemo is Script, Test {
 
     function run() external {
         uint256 deployerPrivateKey = vm.envUint("PRIVATE_KEY");
+        address deployer = 0xb70649baF7A93EEB95E3946b3A82F8F312477d2b; // Your address
         vm.startBroadcast(deployerPrivateKey);
 
         console.log("QUACKDERBY DEMO - DuckChain Hackathon");
@@ -80,7 +81,7 @@ contract QuackDerbyDemo is Script, Test {
 
         // Phase 1: Deploy ecosystem
         console.log("\\n[Phase 1] Deploying QuackDerby Ecosystem...");
-        _deployEcosystem();
+        _deployEcosystem(deployer);
 
         // Phase 2: Setup governance
         console.log("\\n[Phase 2] Setting up Decentralized Governance...");
@@ -102,20 +103,20 @@ contract QuackDerbyDemo is Script, Test {
 
     // ============ PHASE 1: ECOSYSTEM DEPLOYMENT ============
 
-    function _deployEcosystem() internal {
-        console.log("[Deploy] Mock DUCK token for demo...");
+    function _deployEcosystem(address deployer) internal {
+        console.log("[Connect] Using existing DUCK token...");
 
-        // Deploy mock DUCK token (in production, use DuckChain's native DUCK)
-        duckToken = new MockERC20("DuckToken", "DUCK", 18, 10_000_000 * 1e18);
-        console.log("Mock DUCK Token deployed:", address(duckToken));
+        // Use existing DUCK token on DuckChain
+        duckToken = IERC20(0xdA65892eA771d3268610337E9964D916028B7dAD);
+        console.log("DUCK Token address:", address(duckToken));
 
         console.log("[Deploy] QUACK governance token...");
 
         // Deploy QUACK token
         quackToken = new QuackToken(
-            address(this), // DAO treasury (temp)
-            address(this), // Team wallet (temp)
-            address(this) // Airdrop wallet (temp)
+            deployer, // DAO treasury (temp)
+            deployer, // Team wallet (temp)
+            deployer // Airdrop wallet (temp)
         );
 
         console.log("QUACK Token deployed:", address(quackToken));
@@ -132,7 +133,7 @@ contract QuackDerbyDemo is Script, Test {
             2 days, // 48 hour delay
             proposers, // Empty initially
             executors, // Empty initially
-            address(this) // Temporary admin
+            deployer // Temporary admin
         );
 
         console.log("Timelock deployed:", address(timelock));
@@ -150,7 +151,7 @@ contract QuackDerbyDemo is Script, Test {
         raceCore = new RaceCore(
             address(duckToken),
             address(quackToken),
-            address(this)
+            deployer
         );
 
         console.log("RaceCore deployed:", address(raceCore));
@@ -196,7 +197,7 @@ contract QuackDerbyDemo is Script, Test {
         datRevenueHook = new DATRevenueHook(
             address(duckToken),
             200, // 2% DAT revenue share
-            address(this) // AI analytics oracle (temp)
+            deployer // AI analytics oracle (temp)
         );
 
         console.log("FeeHook deployed:", address(feeHook));
@@ -253,7 +254,7 @@ contract QuackDerbyDemo is Script, Test {
         uint256 raceId = raceFactory.createRace(
             "SpeedRace", // Template
             50 * 1e18, // 50 DUCK entry fee
-            block.timestamp + 300, // Starts in 5 minutes
+            block.timestamp + 3600, // Starts in 1 hour (minimum required)
             address(feeHook), // Use approved FeeHook
             "" // Default hook data
         );
@@ -328,22 +329,19 @@ contract QuackDerbyDemo is Script, Test {
     // ============ HELPER FUNCTIONS ============
 
     function _mockUsers() internal {
-        // Fund demo users with tokens (for testing purposes)
-        // In real deployment, users would have their own DUCK/QUACK
+        // Note: In production, users need their own DUCK tokens
+        // This function is for demo/testing purposes only
 
-        // Fund demo users with tokens
-        duckToken.mint(ALICE, 1000 * 1e18);
-        duckToken.mint(BOB, 1000 * 1e18);
-        duckToken.mint(CHARLIE, 1000 * 1e18);
-        duckToken.mint(DAVE, 1000 * 1e18);
-
-        // Give some QUACK to demo users for governance participation
+        // Give some QUACK to demo users for governance participation (using deal for testing)
         deal(address(quackToken), ALICE, 50_000 * 1e18);
         deal(address(quackToken), BOB, 75_000 * 1e18);
         deal(address(quackToken), CHARLIE, 25_000 * 1e18);
         deal(address(quackToken), DAVE, 100_000 * 1e18);
 
-        console.log("Demo users funded with DUCK and QUACK tokens");
+        console.log("Demo: QUACK tokens distributed for governance testing");
+        console.log(
+            "Note: Users need to have DUCK tokens in their wallets for racing"
+        );
     }
 
     // ============ DEPLOYMENT INFO ============
@@ -364,7 +362,7 @@ contract QuackDerbyDemo is Script, Test {
         )
     {
         return (
-            address(duckToken),
+            address(duckToken), // Real DUCK token address
             address(quackToken),
             address(raceCore),
             address(raceFactory),
